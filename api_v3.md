@@ -572,76 +572,111 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwdWJsaWNLZXkiOiIkM
 ```javascript
  {
 	"page": 1,
-	"limit": 500,
-	"total": 409,
+	"limit": 1000,
+	"total": 3,
 	"invites": [
 		{
 			"_id": "61e078eba3320b33e7332888",
-			"answered": true,
-			"active": false,
-			"actionId": "61534bf90f9599741e703000",
 			"name": "Paulo",
 			"email": "contato_1@indecx.com.br",
 			"phone": "5511955555555",
+			"active": false,
 			"shortUrl": "https://id-cx.co/XiYyYxxx",
+			"status": "respondido",
+			"actionId": "61534bf90f9599741e703000",
 			"validEmail": true,
 			"validPhone": true,
-			"createdAt": "2022-01-13T19:09:31.635Z",
-			"updatedAt": "2022-01-13T19:09:31.635Z",
+			"answered": true,
+			"createdAt": "2022-01-10T19:09:31.635Z",
+			"updatedAt": "2022-01-10T21:40:12.104Z",
+			"deleted": false,
+			"ih1": "6153500a0f9599741e703101",
+			"ih2": "6153501b0f9599741e703102",
+			"submitId": "61e078e9a3320b33e7332700",
 			"answeredId": "61df50e72d5402779195a001",
 			"deletedAnswer": false,
-			"deleted": false,
 			"indicators": [
 				{
 					"column": "sigla",
 					"value": "RSA"
+				}
+			],
+			"statusEvents": [
+				{
+					"_id": "61e078f0a3320b33e7332901",
+					"channel": "email",
+					"type": "submit",
+					"event": "delivered",
+					"dateTime": "2022-01-10T19:09:40.120Z"
+				},
+				{
+					"_id": "61e07a11a3320b33e7332955",
+					"channel": "email",
+					"type": "submit",
+					"event": "open",
+					"dateTime": "2022-01-10T21:38:02.450Z"
 				}
 			]
 		},
 		{
 			"_id": "61e078eba3320b1122232799",
-			"answered": false,
-			"active": true,
-			"actionId": "61534bf90f9599741e703000",
 			"name": "Marcos",
 			"email": "contato_2@indecx.com.br",
 			"phone": "5599999999999",
+			"active": true,
 			"shortUrl": "https://id-cx.co/XmVAsdTg",
+			"status": "enviado",
+			"actionId": "61534bf90f9599741e703000",
 			"validEmail": true,
 			"validPhone": true,
-			"createdAt": "2022-01-13T19:09:31.634Z",
-			"updatedAt": "2022-01-13T19:09:31.634Z",
-			"deletedAnswer": false,
+			"answered": false,
+			"createdAt": "2022-01-10T19:09:31.634Z",
+			"updatedAt": "2022-01-10T19:09:31.634Z",
 			"deleted": false,
+			"ih1": "6153500a0f9599741e703101",
+			"ih2": null,
+			"submitId": "61e078e9a3320b33e7332700",
 			"indicators": [
 				{
 					"column": "sigla",
 					"value": "RSA"
+				}
+			],
+			"statusEvents": [
+				{
+					"_id": "61e078f0a3320b1122232811",
+					"channel": "email",
+					"type": "submit",
+					"event": "not delivered",
+					"dateTime": "2022-01-10T19:09:38.002Z"
 				}
 			]
 		},
 		{
 			"_id": "61e078eba3321111e7332779",
-			"answered": false,
-			"active": true,
-			"actionId": "61534bf90f9599741e703000",
 			"name": "Fernando",
 			"email": "contato_3@indecx.com.br",
 			"phone": "55119800000000",
+			"active": true,
 			"shortUrl": "https://id-cx.co/XfuIIuaD",
+			"status": "enviado",
+			"actionId": "61534bf90f9599741e703000",
 			"validEmail": true,
 			"validPhone": true,
-			"createdAt": "2022-01-13T19:09:31.633Z",
-			"updatedAt": "2022-01-13T19:09:31.633Z",
-			"deletedAnswer": false,
+			"answered": false,
+			"createdAt": "2022-01-10T19:09:31.633Z",
+			"updatedAt": "2022-01-10T19:09:31.633Z",
 			"deleted": true,
+			"ih1": "6153500a0f9599741e703101",
+			"ih2": null,
+			"submitId": "61e078e9a3320b33e7332700",
 			"indicators": [
 				{
 					"column": "sigla",
 					"value": "RSA"
 				}
-			]
-		}
+			],
+			"statusEvents": []
 		}
 	]
 }
@@ -667,6 +702,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwdWJsaWNLZXkiOiIkM
 | deleted | Verifica se a invite foi excluído |
 | indicators.column | Nome do indicador |
 | indicators.value | Valor do indicador |
+| statusEvents | Eventos de entrega da pesquisa (Enregue) do convite|
 
 
 
