@@ -1874,18 +1874,17 @@ A API recebe um JSON contendo uma lista (`answers`). Cada objeto da lista corres
 
 ## JSON Configuração
 
-**Importante**
-Apenas o campo `answerId` é obrigatório em cada objeto do array `answers`. Os campos `status`, `responsible`, `followers`, `comment`, `tags` e `date` são totalmente independentes; envie apenas o que desejar atualizar na requisição.
-
-- **Limites de requisição:** A chamada à API suporta no máximo 100 objetos _answers_ por requisição. São permitidas 20 requisições simultâneas por segundo por company-key.
-- **Tipos de dados aceitos:**
-  - `answerId`: _String_ - Identificador da resposta na Indecx. Pode ser enviado tanto no formato do `_id` (Ex: `69a989ee38b677001aa10df2`) quanto do `controlId` (Ex: `ILRN21D1`).
-  - `status`: _String_ - O nome do novo status da tratativa. A string sofrerá uma normalização textual para encontrar o valor correto definido nas parametrizações da sua conta. Os status padrão são: `aberto`, `em_analise`, `escalonada`, e `respondido`.
-  - `responsible`: _String_ - Email do usuário já existente responsável pela tratativa. Envie string vazia `""` para remover totalmente um responsável atual da tratativa e desvincula-lo.
-  - `followers`: _Array de string_ (`["email1", "email2"]`) com emails de seguidores que devem acompanhar a tratativa. Para remover todos os seguidores, envie um array vazio `[]`.
-  - `comment`: _String_ - Texto contendo um comentário aberto para constar na timeline da resposta. Limite restrito a 5000 chars.
-  - `tags`: _Array de objetos JSON_ especificando as tags e (opcionalmente) subTags com base na árvore de tags cadastrada na ação. Ex: `[{"tag": "Sem contato", "subTag": "Dificuldade de contato"}]`.
-  - `date`: _String_ - Data de referência da atualização no padrão UTC (Ex: `"2026-05-26T15:56:00"`). Quando informado, esse valor é utilizado como timestamp base para todas as alterações registradas no objeto: data de início da tratativa, data da última atualização, data de resolução (status `respondido`), data de reabertura (status `reaberto`) e o timestamp dos eventos inseridos na timeline de notificações. Quando omitido, a data/hora corrente do processamento da requisição é utilizada automaticamente.
+## Como preencher cada campo
+ 
+| Campo | Tipo | Como preencher |
+| ------------- | ------------- | ------------- |
+| answerId | String | **Obrigatório.** Aceita o `_id` da resposta (ex.: `69a989ee38b677001aa10df2`) ou o `controlId` (ex.: `ILRN21D1`). Se algum objeto vier sem `answerId`, a requisição inteira é recusada com 400. |
+| status | String | Status padrão (`aberto`, `em_analise`, `escalonada`, `respondido`) ou o nome de um status personalizado cadastrado na conta. Maiúsculas, acentos e espaços são ignorados: `"Em análise"` equivale a `"em_analise"`, e `"Aguardando retorno do cliente"` equivale a `"aguardando_retorno_do_cliente"`. Status de finalização (ex.: `respondido`) gravam a data de resolução e, se a ação tiver repesquisa configurada, podem disparar a repesquisa. |
+| responsible | String | Email de um usuário ativo da conta (maiúsculas e minúsculas são indiferentes). Envie `""` para remover o responsável atual. |
+| followers | Array de String | Lista de emails de usuários ativos da conta. **A lista enviada substitui os seguidores atuais** (não soma). Para manter os atuais e incluir um novo, envie todos. Envie `[]` para remover todos. Se um único email for inválido, nenhum seguidor é alterado. |
+| comment | String | Texto de até 5000 caracteres. **Cada envio cria um novo comentário na timeline**, mesmo que o texto seja igual ao anterior. |
+| tags | Array de objetos | Cada objeto tem `tag` (obrigatório) e `subTag` (opcional), com os nomes da árvore de tags da ação da resposta. Para mais de uma subTag da mesma tag, repita a tag em outro objeto. **A lista enviada substitui as tags e subTags atuais** da resposta. Envie `[]` para remover todas. Se uma tag ou subTag não existir, nenhuma tag é alterada. |
+| date | String | Data e hora em UTC no formato `AAAA-MM-DDTHH:mm:ss`, **sem** `Z` e sem fuso (ex.: `"2026-05-26T15:56:00"`). Não pode ser anterior à data da resposta nem mais de 24h no futuro. Se for inválida, o campo `date` volta `"Data inválida"` no retorno e os demais campos são gravados com a data e hora atuais. |
 
 **Importante:**
 O campo `date` utiliza padrão UTC, dessa forma possibilita registrar atualizações com horários locais de outros países.
@@ -1905,18 +1904,37 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwdWJsaWNLZXkiOiIkM
         {
             "answerId": "69a989ee38b677001aa10df2",
             "status": "em_analise",
-            "comment": "Não conseguimos contato com o cliente, vamos ligar novamente ao final do mês",
             "responsible": "joao.silva@empresa.com.br",
             "followers": ["maria.souza@empresa.com.br", "pedro.sanches@empresa.com.br"],
+            "comment": "Não conseguimos contato com o cliente, vamos ligar novamente ao final do mês",
             "tags": [
-                { "tag": "Sem contato", "subTag": "Dificuldade de contato" }
+                { "tag": "Sem contato", "subTag": "Dificuldade de contato" },
+                { "tag": "Sem contato", "subTag": "Telefone inválido" },
+                { "tag": "Atendimento" }
             ],
             "date": "2026-05-26T15:56:00"
         },
         {
             "answerId": "ILRN21D1",
+            "status": "Aguardando retorno do cliente",
+            "comment": "Cliente pediu retorno na próxima semana"
+        },
+        {
+            "answerId": "69a989ee38b677001aa10e15",
+            "status": "respondido",
+            "comment": "Problema resolvido, cliente confirmou por telefone",
+            "date": "2026-05-28T13:00:00"
+        },
+        {
+            "answerId": "69a989ee38b677001aa10e40",
             "responsible": "",
-            "followers": []
+            "followers": [],
+            "tags": []
+        },
+        {
+            "answerId": "QWE98TY1",
+            "responsible": "usuario.inexistente@empresa.com.br",
+            "comment": "Encaminhado para a equipe regional"
         }
     ]
 }
@@ -1928,19 +1946,38 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwdWJsaWNLZXkiOiIkM
 {
     "answers": [
         {
-            "answerId": "6a0b266d211f890013db3379",
+            "answerId": "69a989ee38b677001aa10df2",
+            "responsible": "OK",
+            "followers": "OK",
             "status": "OK",
             "comment": "OK",
+            "tags": "OK",
+            "message": "Tratativa atualizada com sucesso"
+        },
+        {
+            "answerId": "ILRN21D1",
+            "status": "OK",
+            "comment": "OK",
+            "message": "Tratativa atualizada com sucesso"
+        },
+        {
+            "answerId": "69a989ee38b677001aa10e15",
+            "status": "OK",
+            "comment": "OK",
+            "message": "Tratativa atualizada com sucesso"
+        },
+        {
+            "answerId": "69a989ee38b677001aa10e40",
             "responsible": "OK",
             "followers": "OK",
             "tags": "OK",
             "message": "Tratativa atualizada com sucesso"
         },
         {
-            "answerId": "6a0de79935e5d1001aed2d0b",
-            "responsible": "OK",
-            "followers": "OK",
-            "message": "Tratativa atualizada com sucesso"
+            "answerId": "QWE98TY1",
+            "responsible": "Usuário inválido",
+            "comment": "OK",
+            "message": "Tratativa atualizada parcialmente"
         }
     ]
 }
