@@ -702,7 +702,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwdWJsaWNLZXkiOiIkM
 | deleted | Verifica se a invite foi excluído |
 | indicators.column | Nome do indicador |
 | indicators.value | Valor do indicador |
-| statusEvents | Eventos de entrega da pesquisa (Enregue) do convite|
+| statusEvents | Status do convite da pesquisa|
 
 
 
